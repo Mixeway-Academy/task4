@@ -11,13 +11,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Build Docker image
         run: docker build -t myapp:latest .
 
-     - name: Install Trivy
+      - name: Install Trivy
         run: |
           sudo apt-get update
           sudo apt-get install -y apt-transport-https gnupg lsb-release
@@ -27,8 +26,7 @@ jobs:
           sudo apt-get install -y trivy
 
       - name: Run Trivy scan
-        run: |
-          trivy image myapp:latest
+        run: trivy image myapp:latest
 
       - name: Install Semgrep
         run: |
@@ -36,5 +34,4 @@ jobs:
           pip install semgrep
 
       - name: Run Semgrep SAST
-        run: |
-          semgrep --config p/security-audit .
+        run: semgrep --config p/security-audit .
