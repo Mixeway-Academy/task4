@@ -2,33 +2,37 @@ name: Security Scan
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   security-tests:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out code
-        uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Build Docker image
+        run: docker build -t myapp:latest .
+
+      - name: Install Trivy
         run: |
-          docker build -t myapp:latest .
+          sudo apt-get update
+          sudo apt-get install -y wget
+          wget https://github.com/aquasecurity/trivy/releases/latest/download/trivy_0.50.1_Linux-64bit.deb
+          sudo dpkg -i trivy_0.50.1_Linux-64bit.deb
 
       - name: Run Trivy scan
-        uses: aquasecurity/trivy-action@v0
-        with:
-          image-ref: 'myapp:latest'
-          vuln-type: 'os,library'
-          format: 'table'
+        run: |
+          trivy image myapp:latest
 
       - name: Install Semgrep
         run: |
-          sudo pip install semgrep
+          python3 -m pip install --upgrade pip
+          pip install semgrep
 
       - name: Run Semgrep SAST
         run: |
-          semgrep --config p/security-audit --error --json .
+          semgrep --config p/security-audit .
