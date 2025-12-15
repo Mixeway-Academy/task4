@@ -1,9 +1,9 @@
 # Zad1
 Wynik z konsoli po uruchomieniu przez docer:
-
+![zad1](https://github.com/KarolZebala/kz-tbo-task4/blob/main/zad1_wynik.png?raw=true)
 # Zad2
 Wynik z konsoli po uruchomieniu przez docer:
-
+![zad1](https://github.com/KarolZebala/kz-tbo-task4/blob/main/zad2_wynik.png?raw=true)
 # Zad3
 Mój plik `security-scan.yml`:
 ``` ymlname: Security Scan'
@@ -46,7 +46,17 @@ jobs:
 
 ```
 Wynik w Github (link do akcji: https://github.com/KarolZebala/kz-tbo-task4/actions/runs/20188961555/job/57963578095):
+![zad1](https://github.com/KarolZebala/kz-tbo-task4/blob/main/zad3_job.png?raw=true)
 
+Wynik Trivy:
+![zad3](https://github.com/KarolZebala/kz-tbo-task4/blob/main/zad3_trinity.png?raw=true)
 
+Wynik Secgrep:
+![zad3b](https://github.com/KarolZebala/kz-tbo-task4/blob/main/zad3_sec_grep.png?raw=true)
 # Zad 4
+Wygenrowany plik przez ZAP:
+![zad4](https://github.com/KarolZebala/kz-tbo-task4/blob/main/zad4_raport.png?raw=true)
+
+## Wnioski
+Przeprowadzone testy bezpieczeństwa pokazały, że mimo braku wykrytych podatności w analizie statycznej kodu (SAST – Semgrep), aplikacja nie jest wolna od ryzyk bezpieczeństwa: analiza zależności (SCA – Trivy) ujawniła liczne podatności, w tym krytyczne i wysokiego ryzyka w bibliotekach Java (m.in. Tomcat, H2, Jackson, Logback), natomiast analiza dynamiczna (DAST – OWASP ZAP) wykazała problemy konfiguracyjne i runtime’owe, takie jak brak ochrony CSRF, CSP oraz nagłówków bezpieczeństwa i nieprawidłowe zarządzanie sesją. Wyniki te potwierdzają, że dopiero połączenie SAST, SCA i DAST daje pełny obraz bezpieczeństwa aplikacji, gdyż każda z metod identyfikuje inny typ zagrożeń.
 
