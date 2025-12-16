@@ -12,8 +12,7 @@ COPY pom.xml /app
 # Package the application
 RUN mvn clean install -DskipTests
 
-# ---- Deploy Stage ----
-FROM openjdk:11-jdk-slim
+FROM openjdk:26-ea-11-jdk-slim
 
 # Copy the built JAR from the build stage
 COPY --from=build /app/target/thymeleaf-0.0.1-SNAPSHOT.jar /app.jar
