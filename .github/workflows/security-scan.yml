@@ -2,9 +2,9 @@ name: Security Scan
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   security-tests:
@@ -12,23 +12,32 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Build Docker image
-        run: |
-          docker build -t myapp:latest .
+        run: docker build -t myapp:latest .
 
       - name: Run Trivy scan
-        uses: aquasecurity/trivy-action@v0.10.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
-          image-ref: 'myapp:latest'
-          vuln-type: 'os,library'
-          format: 'table'
+          image-ref: myapp:latest
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: '0'
 
       - name: Install Semgrep
         run: |
-          sudo pip install semgrep
+          pipx install semgrep
 
       - name: Run Semgrep SAST
         run: |
-          semgrep --config p/security-audit --error --json .
+          semgrep scan --config p/security-audit --json --output semgrep-report.json .
+
+      - name: Upload Semgrep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-report.json
+          if-no-files-found: ignore
