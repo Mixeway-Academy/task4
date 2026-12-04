@@ -13,7 +13,7 @@
 
 https://github.com/mateuszpp/task4/actions/runs/47373760604
 
-### 📊 Wyniki skanowania w CI/CD:
+### Wyniki skanowania w CI/CD:
 
 - **Trivy:**
     - Wykryto 257 podatności
