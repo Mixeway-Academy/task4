@@ -1,10 +1,10 @@
 ## Zad 1
 
-Raport SCA wygenerowany przez narzędzie Trivy zidentyfikował łącznie 257 znanych podatności (CVE) w trzech przeskanowanych celach obrazu kontenera oraz brak wykrytych sekretów. Wszystkie luki o krytycznym i wysokim stopniu zagrożenia skumulowane są wyłącznie w archiwum aplikacji Javy (app.jar), podczas gdy warstwa systemu operacyjnego oraz binarka Go zawierają wyłącznie błędy o niskim i średnim ryzyku.
+Raport SCA wygenerowany przez narzędzie Trivy zidentyfikował łącznie 257 znanych podatności (CVE) w trzech przeskanowanych celach obrazu kontenera oraz brak wykrytych sekretów. Wszystkie luki o krytycznym i wysokim stopniu zagrożenia skumulowane są wyłącznie w archiwum aplikacji Javy (app.jar), podczas gdy warstwa systemu operacyjnego oraz binarka Go zawierają wyłącznie błędy o niskim i średnim ryzyku. Cały raport znajduje się w pliku: `sca_trivy_report.txt`.
 
 ## Zad 2
 
-Analiza statyczna kodu (SAST) przeprowadzona narzędziem Semgrep na 1777 plikach śledzonych przez system Git wykazała 13 znalezisk, z których wszystkie mają status blokujący (Blocking). Żaden z wykrytych problemów nie dotyczy kodu backendowego — jedno znalezisko pochodzi z głównego pliku Dockerfile, natomiast pozostałe 12 zlokalizowano w katalogu zewnętrznych bibliotek frontendowych src/main/resources/static/vendors/.
+Analiza statyczna kodu (SAST) przeprowadzona narzędziem Semgrep na 1777 plikach śledzonych przez system Git wykazała 13 znalezisk, z których wszystkie mają status blokujący (Blocking). Żaden z wykrytych problemów nie dotyczy kodu backendowego — jedno znalezisko pochodzi z głównego pliku Dockerfile, natomiast pozostałe 12 zlokalizowano w katalogu zewnętrznych bibliotek frontendowych src/main/resources/static/vendors/. Cały raport znajduje się w pliku: `sast_semgrep_report.txt`.
 
 ## Zad 3
 
