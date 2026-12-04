@@ -1,0 +1,49 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy 
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t myapp:latest .
+
+      - name: Run Trivy scan (all severities)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'myapp:latest'
+          scanners: 'vuln'
+          format: 'table'
+
+      - name: Run Trivy scan (HIGH/CRITICAL summary)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'myapp:latest'
+          scanners: 'vuln'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          format: 'table'
+
+  semgrep:
+    name: Semgrep 
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep SAST
+        run: semgrep scan --config p/security-audit --config p/java --error .
