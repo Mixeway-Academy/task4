@@ -1,0 +1,88 @@
+name: Security Scan
+
+# Proces CI/CD realizujacy testy bezpieczenstwa:
+#  - SCA / skan obrazu kontenerowego: Trivy
+#  - SAST (statyczna analiza kodu): Semgrep
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  security-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      # Budowa obrazu kontenerowego, ktory nastepnie skanuje Trivy
+      - name: Build Docker image
+        run: docker build -t myapp:latest .
+
+      # -------- SCA / skan obrazu: Trivy --------
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin
+
+      - name: Trivy - skan obrazu (tabela w logu)
+        run: |
+          trivy image \
+            --scanners vuln,secret \
+            --severity HIGH,CRITICAL \
+            --no-progress \
+            myapp:latest
+
+      - name: Trivy - raport JSON
+        if: always()
+        run: |
+          trivy image \
+            --scanners vuln,secret \
+            --format json \
+            --output trivy-report.json \
+            --no-progress \
+            myapp:latest
+
+      # -------- SAST: Semgrep --------
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Semgrep - SAST (wyniki w logu)
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/java \
+            --config p/secrets \
+            --metrics=off \
+            . || true
+
+      - name: Semgrep - raport SARIF
+        if: always()
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/java \
+            --config p/secrets \
+            --metrics=off \
+            --sarif --output semgrep.sarif \
+            . || true
+
+      - name: Upload raportow bezpieczenstwa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: |
+            trivy-report.json
+            semgrep.sarif
+          if-no-files-found: ignore
