@@ -25,7 +25,7 @@ Utworzyłem specjalny plik `.github/workflows/security-scan.yml` w którym opisa
 
 ![screen wyniku workflow](workflow.png)
 
-Pozytywne wyniki workflow znajdują się na powyższym screenie, a szczegółowo można się z nimi zapoznać pos linkiem: [Link do zadania w CI/CD](https://github.com/frandalf15/TBO-task4/actions/runs/47340422636/job/145066510989).
+Pozytywne wyniki workflow znajdują się na powyższym screenie, a szczegółowo można się z nimi zapoznać pod linkiem: [Link do zadania w CI/CD](https://github.com/frandalf15/TBO-task4/actions/runs/47340422636/job/145066510989).
 
 ## Zadanie 4 - Uruchomienie aplikacji lokalnie + DAST z wykorzystaniem ZAP
 Aplikację uruchomiono lokalnie w kontenerze Docker (`myapp:latest` na porcie `8080`) i przeskanowano narzędziem OWASP ZAP (`zap-baseline.py`).
@@ -34,6 +34,8 @@ W wyniku skanowania otrzymano logi:
 `FAIL-NEW: 0     FAIL-INPROG: 0  WARN-NEW: 11    WARN-INPROG: 0  INFO: 0 IGNORE: 0       PASS: 57`
 
 oraz raport w formacie .html:
+
+
 ![ZAP statystyki](image.png)
 ![ZAP wyniki](zap.png)
 
@@ -56,4 +58,4 @@ Różnice wynikają z zupełnie innego sposobu działania i punktu widzenia narz
 1. **Analiza statyczna vs uruchomiona aplikacja (runtime):** SCA (Trivy) sprawdza wyłącznie wersje pakietów i bibliotek w bazach CVE, a SAST (Semgrep) analizuje kod źródłowy bez jego uruchamiania. DAST (OWASP ZAP) działa w modelu *black-box* – wysyła realne żądania HTTP do działającego kontenera i analizuje faktyczne odpowiedzi serwera.
 2. **Domyślna konfiguracja środowiska uruchomieniowego:** Brak nagłówków bezpieczeństwa HTTP, brak atrybutu `SameSite` czy dopisywanie `jsessionid` do URL wynikają z domyślnego zachowania serwera aplikacyjnego (Spring Boot / Tomcat) oraz braku włączonego modułu Spring Security. Ponieważ nie są to jawne błędy zapisane w linii kodu, skanery statyczne (Semgrep) i zależności (Trivy) nie są w stanie ich wychwycić.
 
-**Wniosek:** Narzędzia SCA, SAST i DAST wzajemnie się uzupełniają — dopiero ich połączenie w procesie CI/CD pozwala wykryć zarówno podatne komponenty, błędy w kodzie/konfiguracji kontenera, jak i luki w działającej aplikacji webowej.
+**Podsumowując:** Narzędzia SCA, SAST i DAST wzajemnie się uzupełniają — dopiero ich połączenie w procesie CI/CD pozwala wykryć zarówno podatne komponenty, błędy w kodzie/konfiguracji kontenera, jak i luki w działającej aplikacji webowej.
