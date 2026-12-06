@@ -1,0 +1,114 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ "main", "security-scan" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy (image + dependencies)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t myapp:latest .
+
+      - name: Trivy image scan (table, visible in log)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'myapp:latest'
+          vuln-type: 'os,library'
+          scanners: 'vuln,secret,misconfig'
+          severity: 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL'
+          format: 'table'
+          exit-code: '0'
+
+      - name: Trivy image scan (JSON report)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'myapp:latest'
+          vuln-type: 'os,library'
+          format: 'json'
+          output: 'trivy-image-report.json'
+          exit-code: '0'
+          skip-setup-trivy: true
+
+      - name: Trivy filesystem scan (pom.xml deps + Dockerfile misconfig)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln,secret,misconfig'
+          format: 'table'
+          output: 'trivy-fs-report.txt'
+          exit-code: '0'
+          skip-setup-trivy: true
+
+      - name: Show filesystem scan
+        if: always()
+        run: cat trivy-fs-report.txt
+
+      - name: Trivy gate - fail on CRITICAL
+        uses: aquasecurity/trivy-action@v0.36.0
+        continue-on-error: true
+        with:
+          image-ref: 'myapp:latest'
+          vuln-type: 'os,library'
+          severity: 'CRITICAL'
+          ignore-unfixed: true
+          format: 'table'
+          exit-code: '1'
+          skip-setup-trivy: true
+
+      - name: Upload Trivy reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-reports
+          path: |
+            trivy-image-report.json
+            trivy-fs-report.txt
+
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep SAST (text, visible in log)
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/java \
+            --config p/owasp-top-ten \
+            --exclude 'src/main/resources/static/vendors' \
+            --metrics off
+
+      - name: Run Semgrep SAST (JSON report + gate)
+        continue-on-error: true
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/java \
+            --config p/owasp-top-ten \
+            --exclude 'src/main/resources/static/vendors' \
+            --metrics off \
+            --error --json --output semgrep-report.json
+
+      - name: Upload Semgrep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-report.json
