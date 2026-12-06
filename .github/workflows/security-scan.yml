@@ -25,10 +25,9 @@ jobs:
           vuln-type: 'os,library'
           format: 'table'
 
-      - name: Install Semgrep
-        run: |
-          sudo pip install semgrep
-
       - name: Run Semgrep SAST
         run: |
-          semgrep --config p/security-audit --error --json .
+          docker run --rm \
+            -v "${{ github.workspace }}":/src \
+            semgrep/semgrep \
+            semgrep scan --config p/security-audit --error
