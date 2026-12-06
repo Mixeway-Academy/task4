@@ -1,0 +1,83 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy (SCA - container image)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t myapp:latest .
+
+      - name: Run Trivy scan (table)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD":/out \
+            aquasec/trivy:latest image \
+              --timeout 15m \
+              --scanners vuln \
+              --pkg-types os,library \
+              --format table \
+              --output /out/trivy-report.txt \
+              myapp:latest
+          cat trivy-report.txt
+
+      - name: Trivy summary (HIGH, CRITICAL)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+              --timeout 15m \
+              --scanners vuln \
+              --severity HIGH,CRITICAL \
+              --format table \
+              myapp:latest
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.txt
+
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep SAST
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/java \
+            --config p/secrets \
+            --json --output semgrep-report.json \
+            --error .
+
+      - name: Show Semgrep results
+        if: always()
+        run: semgrep scan --config p/security-audit --config p/java --config p/secrets .
+
+      - name: Upload Semgrep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-report.json
