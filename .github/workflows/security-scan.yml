@@ -1,0 +1,72 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Build and scan image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build Docker image
+        run: docker build --tag myapp:latest .
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_NO_PROGRESS: "true"
+        with:
+          image-ref: myapp:latest
+          version: v0.70.0
+          vuln-type: os,library
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: "1"
+
+  semgrep:
+    name: Scan source with Semgrep
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Semgrep
+        run: |
+          python -m venv "$RUNNER_TEMP/semgrep-venv"
+          "$RUNNER_TEMP/semgrep-venv/bin/python" -m pip install --upgrade semgrep
+          "$RUNNER_TEMP/semgrep-venv/bin/semgrep" --version
+
+      - name: Scan source with Semgrep
+        id: scan
+        run: |
+          "$RUNNER_TEMP/semgrep-venv/bin/semgrep" scan \
+            --config p/default --config p/security-audit --metrics off --strict \
+            --error --json --output "$RUNNER_TEMP/semgrep-report.json" .
+
+      - name: Upload Semgrep report
+        if: ${{ always() && !cancelled() && steps.scan.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: semgrep-report
+          path: ${{ runner.temp }}/semgrep-report.json
+          if-no-files-found: error
+          retention-days: 7
