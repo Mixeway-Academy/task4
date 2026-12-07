@@ -25,9 +25,14 @@ jobs:
           vuln-type: 'os,library'
           format: 'table'
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Install Semgrep
         run: |
-          sudo pip install semgrep
+          pip install semgrep
 
       - name: Run Semgrep SAST
         run: |
