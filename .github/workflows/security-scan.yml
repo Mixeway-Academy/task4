@@ -28,4 +28,4 @@ jobs:
 
       - name: Run Semgrep SAST
         run: |
-          run: docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep semgrep scan --config p/security-audit
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep semgrep scan --config p/security-audit
