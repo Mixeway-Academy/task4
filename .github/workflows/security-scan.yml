@@ -1,0 +1,68 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ "TBO/lab4" ]
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Build Docker image
+        run: docker build -t myapp:latest .
+
+      - name: Scan image with Trivy
+        run: |
+          mkdir -p reports
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD/reports":/out \
+            aquasec/trivy:0.76.2 image \
+              --scanners vuln \
+              --pkg-types os,library \
+              --format table \
+              --output /out/trivy-report.txt \
+              myapp:latest
+          cat reports/trivy-report.txt
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: reports/
+          retention-days: 14
+
+  semgrep:
+    name: Semgrep scan
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Scan code with Semgrep
+        run: |
+          mkdir -p reports
+          semgrep scan \
+            --config p/security-audit \
+            --config auto \
+            --exclude trivy --exclude semgrep --exclude zap \
+            --text \
+            --text-output=reports/semgrep-report.txt
+
+      - name: Upload Semgrep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: reports/
+          retention-days: 14
