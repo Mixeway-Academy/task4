@@ -8,12 +8,13 @@ WORKDIR /app
 # Copy the source code to the container
 COPY src /app/src
 COPY pom.xml /app
+COPY maven-settings.xml /app/maven-settings.xml
 
 # Package the application
-RUN mvn clean install -DskipTests
+RUN mvn --batch-mode --settings /app/maven-settings.xml clean package -DskipTests
 
 # ---- Deploy Stage ----
-FROM openjdk:11-jdk-slim
+FROM eclipse-temurin:11-jre-jammy
 
 # Copy the built JAR from the build stage
 COPY --from=build /app/target/thymeleaf-0.0.1-SNAPSHOT.jar /app.jar

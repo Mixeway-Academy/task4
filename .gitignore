@@ -1,0 +1,6 @@
+# Maven build output
+/target/
+
+# Generated OWASP ZAP reports
+/zap-results/
+/zap_report.html
