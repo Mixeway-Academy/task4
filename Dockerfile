@@ -8,9 +8,10 @@ WORKDIR /app
 # Copy the source code to the container
 COPY src /app/src
 COPY pom.xml /app
+COPY maven-settings.xml /app/maven-settings.xml
 
 # Package the application
-RUN mvn clean install -DskipTests
+RUN mvn --batch-mode --settings /app/maven-settings.xml clean package -DskipTests
 
 # ---- Deploy Stage ----
 FROM eclipse-temurin:11-jre-jammy
